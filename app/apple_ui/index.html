@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>心理学分析引擎 — SPSS 原生出图与智能分析</title>
+  <link rel="stylesheet" href="/apple-style.css">
+</head>
+<body>
+<div class="app-shell" id="appShell">
+
+  <!-- 左侧毛玻璃导航栏 (macOS Sidebar · Liquid Glass Layer) -->
+  <aside class="sidebar" aria-label="主导航">
+    <div class="brand-lockup">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19h16"/>
+          <rect x="6" y="11" width="3" height="8" rx="1"/>
+          <rect x="11" y="6" width="3" height="13" rx="1"/>
+          <rect x="16" y="9" width="3" height="10" rx="1"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-text-title">心理学分析引擎</div>
+        <div class="brand-text-sub">SPSS 原生图 · APA 7th</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section-label">傻瓜向导</div>
+    <nav class="sidebar-nav" id="navBeginner">
+      <button class="sidebar-item" data-view="home" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
+        <span>开始与导入</span>
+      </button>
+      <button class="sidebar-item" data-view="autopilot">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v3M20.5 4.5h-3M5 18v2M6 19H4"/></svg>
+        <span>一键全自动体检</span>
+      </button>
+      <button class="sidebar-item" data-view="compare">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><rect x="6" y="10" width="4" height="10" rx="1"/><rect x="14" y="5" width="4" height="15" rx="1"/></svg>
+        <span>对比各组差异</span>
+      </button>
+      <button class="sidebar-item" data-view="relation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+        <span>探索变量关系</span>
+      </button>
+      <button class="sidebar-item" data-view="scale">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>问卷量表体检</span>
+      </button>
+      <button class="sidebar-item" data-view="charts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 15 3.5-3.5 2.5 2.5L17 9.5"/><circle cx="8.5" cy="8.5" r="1.2"/></svg>
+        <span>画一张 SPSS 图</span>
+      </button>
+      <button class="sidebar-item" data-view="export">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span>导出 Word 与图表</span>
+        <span class="nav-pill" id="navExportBadge">0</span>
+      </button>
+    </nav>
+
+    <!-- 专业模式解锁区域 -->
+    <div class="sidebar-pro-group hidden" id="navProGroup">
+      <div class="sidebar-section-label">专业工具</div>
+      <nav class="sidebar-nav">
+        <button class="sidebar-item" data-view="mechanism">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="17" r="2.5"/><circle cx="12" cy="6" r="2.5"/><circle cx="19" cy="17" r="2.5"/><path d="M6.8 14.8 10.4 8.2M13.6 8.2l3.6 6.6M7.5 17h9"/></svg>
+          <span>中介与调节模型</span>
+        </button>
+        <button class="sidebar-item" data-view="pro_advanced">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+          <span>高级心理统计</span>
+        </button>
+        <button class="sidebar-item" data-view="variables">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+          <span>变量标签与引擎</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="engine-indicator" id="sidebarSpssStatus">
+        <span class="status-dot muted" id="spssStatusDot"></span>
+        <span id="spssStatusText">正在检测 SPSS 引擎...</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 右侧主内容舞台 -->
+  <div class="main-stage">
+    <!-- 顶部毛玻璃工具栏 (macOS Toolbar · 最多 3 个功能分组) -->
+    <header class="toolbar">
+      <div class="toolbar-left">
+        <button class="icon-btn" id="btnToggleSidebar" title="隐藏或显示侧边栏" aria-label="切换侧边栏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg>
+        </button>
+        <span class="toolbar-title" id="toolbarTitle">开始与导入</span>
+        <span class="dataset-pill" id="toolbarDatasetPill">未导入数据</span>
+      </div>
+
+      <div class="toolbar-center">
+        <div class="segmented" id="modeSegmented" role="group" aria-label="界面模式">
+          <button type="button" data-mode="beginner" aria-pressed="true">小白模式</button>
+          <button type="button" data-mode="pro" aria-pressed="false">专业模式</button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <select class="toolbar-select" id="globalThemeSelect" aria-label="图表画风">
+          <option value="spss_classic">SPSS 经典</option>
+          <option value="spss_modern">SPSS 27 现代</option>
+          <option value="apa_color">APA 彩图</option>
+          <option value="apa_gray">APA 黑白</option>
+        </select>
+        <button class="icon-btn" id="btnToggleAppearance" title="切换浅色 / 深色外观" aria-label="切换浅色或深色外观">
+          <svg id="iconAppearance" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <button class="btn btn--prominent btn--sm" id="btnQuickExport">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span>一键导出成果</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="loading-bar" id="loadingBar" aria-hidden="true"></div>
+
+    <main class="content-wrap">
+
+      <!-- ============ 视图 1：开始与导入 ============ -->
+      <section class="view-panel active" id="view-home">
+        <!-- 空态欢迎页 -->
+        <div id="homeEmptyState">
+          <div class="card welcome-hero">
+            <h1 class="t-large-title">拖入问卷表格，几秒出 SPSS 图与 Word 报告</h1>
+            <p class="welcome-subtitle">
+              不需要懂统计公式，也不用折腾复杂菜单。直接拖入问卷星 Excel、CSV 或 SPSS (.sav) 文件，软件自动清洗、自动选对方法，并输出高清 SPSS 原生风格图表与三线表论文报告。
+            </p>
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="拖拽或点击选择数据文件">
+              <div class="dropzone-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              </div>
+              <div class="t-title-3">将文件拖到这里，或点击下方按钮选择</div>
+              <p class="t-footnote t-secondary mt-3">支持 Excel (.xlsx / .xls)、CSV、问卷星原始文字表、SPSS (.sav)</p>
+              <div class="dropzone-actions">
+                <button type="button" class="btn btn--prominent btn--lg" id="btnChooseFile">选择本地表格文件</button>
+                <button type="button" class="btn btn--tinted btn--lg" id="btnLoadDemo">体验内置心理学示例数据</button>
+              </div>
+            </div>
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.sav" class="hidden">
+
+            <div class="feature-strip">
+              <div class="feature-tile">
+                <div class="feature-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div>
+                <div class="t-headline">自动读懂问卷星文字</div>
+                <p class="t-footnote t-secondary mt-3">自动将“非常不同意~非常同意”等中文选项转为数字，自动跳过序号、耗时与 IP 列。</p>
+              </div>
+              <div class="feature-tile">
+                <div class="feature-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16"/><rect x="6" y="10" width="3" height="9" rx="1"/><rect x="11" y="6" width="3" height="13" rx="1"/><rect x="16" y="12" width="3" height="7" rx="1"/></svg></div>
+                <div class="t-headline">双引擎 SPSS 原生出图</div>
+                <p class="t-footnote t-secondary mt-3">内置 1:1 SPSS 经典/现代与 APA 期刊画风；如本机已装 SPSS 27 还可一键静默直出真原生图。</p>
+              </div>
+              <div class="feature-tile">
+                <div class="feature-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></div>
+                <div class="t-headline">一键保存论文级 Word</div>
+                <p class="t-footnote t-secondary mt-3">自动生成含 APA 第 7 版真三线表、大白话结论与 300 DPI 高清插图的 Word 报告文件夹。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 数据已导入状态 -->
+        <div id="homeLoadedState" class="hidden">
+          <div class="page-header flex-row">
+            <div>
+              <h1 class="t-title-1" id="loadedTitle">数据已就绪</h1>
+              <p id="loadedSub">系统已完成自动体检与中文标签识别，直接点蓝色按钮即可出全套分析与 SPSS 图。</p>
+            </div>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn--neutral btn--sm" id="btnReupload">更换数据文件</button>
+            <button type="button" class="btn btn--prominent btn--lg" id="btnHeroAutopilot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+              <span>一键全自动体检并出图</span>
+            </button>
+          </div>
+
+          <div class="kpi-grid" id="homeKpiGrid"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="t-title-3">智能导入体检摘要</h2>
+                <p class="t-footnote t-secondary">软件已自动为您处理以下细节，无需手动改表</p>
+              </div>
+              <span class="badge badge--positive" id="healthScoreBadge">健康分 100</span>
+            </div>
+            <div class="onboarding-banner" id="onboardingNotesBox"></div>
+            <div id="homeWarningsBox"></div>
+            <div class="flex-row" id="quickCleanRow"></div>
+          </div>
+
+          <div class="list-section-header">或者，直接点选您现在最想做的事</div>
+          <div class="goal-grid">
+            <button type="button" class="goal-card" data-jump="compare">
+              <div class="goal-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16"/><rect x="6" y="10" width="4" height="10" rx="1"/><rect x="14" y="5" width="4" height="15" rx="1"/></svg></div>
+              <div class="goal-card-body">
+                <h3>比较不同组有没有差异</h3>
+                <p>比如比较实验组与对照组、不同性别或干预前后的分数差别，自动选 t 检验或方差分析。</p>
+              </div>
+            </button>
+            <button type="button" class="goal-card" data-jump="relation">
+              <div class="goal-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+              <div class="goal-card-body">
+                <h3>探索变量之间有没有关系</h3>
+                <p>看压力、焦虑、睡眠之间是否相互关联，或者谁最能预测最终得分，出相关热力图与回归图。</p>
+              </div>
+            </button>
+            <button type="button" class="goal-card" data-jump="scale">
+              <div class="goal-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+              <div class="goal-card-body">
+                <h3>检查问卷量表靠不靠谱</h3>
+                <p>一键看信度 Cronbach's α、是否要删题、探索性因子效度碎石图与共同方法偏差体检。</p>
+              </div>
+            </button>
+            <button type="button" class="goal-card" data-jump="charts">
+              <div class="goal-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 15 3.5-3.5 2.5 2.5L17 9.5"/></svg></div>
+              <div class="goal-card-body">
+                <h3>自由画一张 SPSS 原生图</h3>
+                <p>像 SPSS 图形构建器一样挑选 13 种经典图表模板，支持本机真 SPSS 27 静默直出对比。</p>
+              </div>
+            </button>
+          </div>
+
+          <div class="card">
+            <details class="apple-disclosure" style="border-top:0;margin-top:0;padding-top:0;">
+              <summary>
+                <span>预览前 8 行数据（已自动映射中文值标签）</span>
+                <span>展开 / 收起 ›</span>
+              </summary>
+              <div class="table-scroll" id="homePreviewTable"></div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 视图 2：一键全自动体检 ============ -->
+      <section class="view-panel" id="view-autopilot">
+        <div class="page-header flex-row">
+          <div>
+            <h1 class="t-title-1">一键全自动数据体检</h1>
+            <p>自动运行描述分布、量表信效度、关键组间差异、相关热力图与作用机制，并配齐 SPSS 原生图表。</p>
+          </div>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn--prominent" id="btnRunAutopilot">重新运行全自动体检</button>
+        </div>
+        <div id="autopilotResults"></div>
+      </section>
+
+      <!-- ============ 视图 3：对比各组差异 ============ -->
+      <section class="view-panel" id="view-compare">
+        <div class="page-header">
+          <h1 class="t-title-1">对比各组差异</h1>
+          <p>只需告诉我您想比较哪个指标、按什么分组，软件会自动判断正态性与方差齐性并选出最规范的统计方法。</p>
+        </div>
+
+        <div class="segmented segmented--full mb-3" id="compareModeSeg" role="group" aria-label="对比场景">
+          <button type="button" data-cmode="group" aria-pressed="true">不同群体对比（如干预组 / 性别）</button>
+          <button type="button" data-cmode="paired" aria-pressed="false">同一批人前后测对比</button>
+          <button type="button" data-cmode="twoway" aria-pressed="false">两个条件交互对比（双因素）</button>
+        </div>
+
+        <div class="apple-list">
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title" id="cmpDvLabel">想要比较的指标</span>
+              <span class="row-desc">例如状态焦虑得分、睡眠质量或分类结局</span>
+            </div>
+            <div class="row-control">
+              <select class="apple-select" id="cmpDvSelect"></select>
+            </div>
+          </div>
+
+          <div class="apple-row" id="cmpGroupRow">
+            <div class="row-label">
+              <span class="row-title">按哪个分组变量区分</span>
+              <span class="row-desc">2 组自动用 t 检验，3 组及以上自动用方差分析</span>
+            </div>
+            <div class="row-control">
+              <select class="apple-select" id="cmpGroupSelect"></select>
+            </div>
+          </div>
+
+          <div class="apple-row hidden" id="cmpPairedRow">
+            <div class="row-label">
+              <span class="row-title">对比的后测指标</span>
+              <span class="row-desc">选择与上方前测配对的后测分数列</span>
+            </div>
+            <div class="row-control">
+              <select class="apple-select" id="cmpPairedSelect"></select>
+            </div>
+          </div>
+
+          <div class="apple-row hidden" id="cmpFactorBRow">
+            <div class="row-label">
+              <span class="row-title">第二个分组条件（因子 B）</span>
+              <span class="row-desc">例如压力实验情境，自动画双因素交互折线图</span>
+            </div>
+            <div class="row-control">
+              <select class="apple-select" id="cmpFactorBSelect"></select>
+            </div>
+          </div>
+
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title">统计方法选择</span>
+              <span class="row-desc">默认推荐“智能自动选择”，专业用户也可手动指定</span>
+            </div>
+            <div class="row-control">
+              <select class="apple-select" id="cmpMethodSelect">
+                <option value="auto">智能自动选择（推荐）</option>
+                <option value="student">标准独立样本 t 检验 / 方差分析</option>
+                <option value="welch">Welch 矫正 t 检验（方差不齐）</option>
+                <option value="nonparametric">非参数检验（Mann-Whitney / Kruskal-Wallis / Wilcoxon）</option>
+                <option value="chisquare">分类列联表卡方检验</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-row mb-3">
+          <button type="button" class="btn btn--prominent btn--lg" id="btnRunCompare">开始对比分析并出图</button>
+        </div>
+        <div id="compareResults"></div>
+      </section>
+
+      <!-- ============ 视图 4：探索变量关系 ============ -->
+      <section class="view-panel" id="view-relation">
+        <div class="page-header">
+          <h1 class="t-title-1">探索变量关系</h1>
+          <p>一键绘制相关热力图与散点矩阵，或评估多个心理因素对目标结果的预测贡献（线性回归 / Logistic 回归）。</p>
+        </div>
+
+        <div class="segmented segmented--full mb-3" id="relModeSeg" role="group" aria-label="关系模式">
+          <button type="button" data-rmode="correlation" aria-pressed="true">看多个变量两两相关</button>
+          <button type="button" data-rmode="regression" aria-pressed="false">看谁最能预测目标结果（回归）</button>
+        </div>
+
+        <div class="apple-list">
+          <div class="apple-row hidden" id="relTargetRow">
+            <div class="row-label">
+              <span class="row-title">您想预测的目标结果（因变量 Y）</span>
+              <span class="row-desc">连续分数自动跑线性回归，0/1 风险自动跑 Logistic 回归 + ROC</span>
+            </div>
+            <div class="row-control">
+              <select class="apple-select" id="relTargetSelect"></select>
+            </div>
+          </div>
+
+          <div class="apple-row" id="relCorrMethodRow">
+            <div class="row-label">
+              <span class="row-title">相关系数类型</span>
+              <span class="row-desc">自动根据正态性选择 Pearson 或 Spearman</span>
+            </div>
+            <div class="row-control">
+              <select class="apple-select" id="relCorrMethod">
+                <option value="auto">智能自动选择（推荐）</option>
+                <option value="pearson">Pearson 积差相关</option>
+                <option value="spearman">Spearman 等级相关</option>
+                <option value="kendall">Kendall 秩相关</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="t-title-3" id="relChipTitle">点选要一起分析的变量（至少选 2 个）</h2>
+              <p class="t-footnote t-secondary">点击标签即可勾选或取消，绿色为已选中</p>
+            </div>
+            <div class="flex-row">
+              <button type="button" class="btn btn--plain btn--sm" id="btnRelSelectTop">推荐核心指标</button>
+              <button type="button" class="btn btn--plain btn--sm" id="btnRelClear">清空</button>
+            </div>
+          </div>
+          <div class="chip-group" id="relVarChips" style="padding:4px 0 0;"></div>
+        </div>
+
+        <div class="flex-row mb-3">
+          <button type="button" class="btn btn--prominent btn--lg" id="btnRunRelation">开始探索关系并出图</button>
+        </div>
+        <div id="relationResults"></div>
+      </section>
+
+      <!-- ============ 视图 5：问卷量表体检 ============ -->
+      <section class="view-panel" id="view-scale">
+        <div class="page-header">
+          <h1 class="t-title-1">问卷量表体检</h1>
+          <p>一站式完成信度分析（Cronbach's α 与删题建议）、结构效度（KMO 与碎石图）以及论文必备的 Harman 共同方法偏差检验。</p>
+        </div>
+
+        <div class="card" id="scaleDetectedCard">
+          <div class="card-header">
+            <div>
+              <h2 class="t-title-3">已自动识别的量表题组</h2>
+              <p class="t-footnote t-secondary">点击任意量表胶囊，自动选中全部题目并勾选反向计分题</p>
+            </div>
+          </div>
+          <div class="chip-group" id="scalePresetChips" style="padding:4px 0 0;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="t-title-3">勾选本次要体检的量表题目</h2>
+              <p class="t-footnote t-secondary">至少选 2 题做信度，选 3 题及以上可同时做效度与共同方法偏差</p>
+            </div>
+            <input type="text" class="apple-input" id="scaleNameInput" value="心理量表" placeholder="给这份量表起个名字" style="max-width:210px;">
+          </div>
+          <div class="chip-group" id="scaleItemChips" style="padding:4px 0 12px;"></div>
+
+          <div style="border-top:0.5px solid var(--separator);padding-top:12px;">
+            <div class="t-footnote t-secondary mb-3">如有需要反向计分的题目，请点击标记（例如反向表述题）：</div>
+            <div class="chip-group" id="scaleReverseChips" style="padding:0;"></div>
+          </div>
+        </div>
+
+        <div class="apple-list">
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title">同时检查结构效度（KMO + 碎石图 + 因子载荷）</span>
+              <span class="row-desc">3 题及以上自动执行 Varimax 探索性因子分析与 Horn 平行分析</span>
+            </div>
+            <button type="button" class="switch" role="switch" id="swScaleEfa" aria-checked="true" aria-label="同时检查结构效度"></button>
+          </div>
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title">同时检查共同方法偏差（Harman 单因子 &lt; 40%）</span>
+              <span class="row-desc">检验未旋转第一公因子解释率是否低于 40% 安全线</span>
+            </div>
+            <button type="button" class="switch" role="switch" id="swScaleHarman" aria-checked="true" aria-label="同时检查共同方法偏差"></button>
+          </div>
+        </div>
+
+        <div class="flex-row mb-3">
+          <button type="button" class="btn btn--prominent btn--lg" id="btnRunScale">开始量表全面体检</button>
+        </div>
+        <div id="scaleResults"></div>
+      </section>
+
+      <!-- ============ 视图 6：画一张 SPSS 图（图形构建器） ============ -->
+      <section class="view-panel" id="view-charts">
+        <div class="page-header">
+          <h1 class="t-title-1">画一张 SPSS 原生图</h1>
+          <p>挑选喜欢的图表模板，选择变量即可生成 300/600 DPI 高清 SPSS 图；支持一键调用本机真 IBM SPSS 27 原生重绘与导出 .sps / .spv。</p>
+        </div>
+
+        <div class="list-section-header">第一步：选择图表模板（13 种 SPSS 经典类型）</div>
+        <div class="template-grid" id="chartTemplateGrid"></div>
+
+        <div class="list-section-header">第二步：配置坐标轴与细节</div>
+        <div class="apple-list">
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title" id="cbXLabel">X 轴主变量</span>
+              <span class="row-desc" id="cbTemplateDesc">选择要绘制分布或分组的变量</span>
+            </div>
+            <div class="row-control">
+              <select class="apple-select" id="cbXSelect"></select>
+            </div>
+          </div>
+
+          <div class="apple-row" id="cbYRow">
+            <div class="row-label">
+              <span class="row-title">Y 轴数值变量（可选）</span>
+              <span class="row-desc">留空时条形图自动按人数频数统计</span>
+            </div>
+            <div class="row-control">
+              <select class="apple-select" id="cbYSelect"></select>
+            </div>
+          </div>
+
+          <div class="apple-row" id="cbClusterRow">
+            <div class="row-label">
+              <span class="row-title">分组 / 颜色图例变量</span>
+              <span class="row-desc">用于簇状柱图、多折线交互图或分组散点图</span>
+            </div>
+            <div class="row-control">
+              <select class="apple-select" id="cbClusterSelect"></select>
+            </div>
+          </div>
+
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title">误差棒与数据标注</span>
+              <span class="row-desc">论文常用 95% 置信区间（95% CI）</span>
+            </div>
+            <div class="row-control">
+              <select class="apple-select" id="cbErrorBarSelect" style="max-width:190px;">
+                <option value="ci95">95% 置信区间</option>
+                <option value="se1">± 1 标准误 (SE)</option>
+                <option value="sd1">± 1 标准差 (SD)</option>
+                <option value="none">不显示误差棒</option>
+              </select>
+              <label class="flex-row t-footnote" style="cursor:pointer;">
+                <button type="button" class="switch" role="switch" id="swCbLabels" aria-checked="false" aria-label="显示柱顶数值"></button>
+                <span>柱顶数值</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title">自定义图标题（可选）</span>
+              <span class="row-desc">留空将自动按中文变量标签生成规范标题</span>
+            </div>
+            <div class="row-control">
+              <input type="text" class="apple-input" id="cbCustomTitle" placeholder="例如：不同心理干预分组的状态焦虑得分对比">
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-row mb-3">
+          <button type="button" class="btn btn--prominent btn--lg" id="btnBuildChart">立即生成 SPSS 图表</button>
+        </div>
+
+        <div id="chartBuilderPreview"></div>
+      </section>
+
+      <!-- ============ 视图 7：导出 Word 与图表 ============ -->
+      <section class="view-panel" id="view-export">
+        <div class="page-header">
+          <h1 class="t-title-1">成果与 Word 报告导出</h1>
+          <p>将本次所有分析的 APA 第 7 版真三线表、大白话解读、全部 300 DPI 高清 SPSS 图表及可复现语法打包整理到一个文件夹。</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="t-title-2" id="exportSummaryHeading">当前已收集 0 项分析 · 0 张高清图</h2>
+              <p class="t-footnote t-secondary mt-3">如果还未运行任何分析，点击下方蓝色按钮也会自动先跑完一键全自动体检再帮您打包保存。</p>
+            </div>
+            <button type="button" class="btn btn--destructive btn--sm" id="btnClearHistory">清空记录</button>
+          </div>
+          <div id="exportHistoryList" class="mt-3"></div>
+        </div>
+
+        <div class="apple-list">
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title">Word 报告标题</span>
+              <span class="row-desc">将显示在导出文档首页顶部</span>
+            </div>
+            <div class="row-control">
+              <input type="text" class="apple-input" id="exportTitleInput" value="心理学统计分析研究报告">
+            </div>
+          </div>
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title">作者 / 课题组署名</span>
+            </div>
+            <div class="row-control">
+              <input type="text" class="apple-input" id="exportAuthorInput" value="心理学研究课题组">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex-row">
+            <button type="button" class="btn btn--prominent btn--lg" id="btnSaveAllFolder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span>一键保存到桌面文件夹并打开</span>
+            </button>
+            <button type="button" class="btn btn--tinted btn--lg hidden" id="btnChooseExportFolder">另存到其他文件夹...</button>
+          </div>
+          <div id="exportSavedNotice" class="hidden mt-4"></div>
+        </div>
+
+        <div class="list-section-header">或按需单独下载某一项</div>
+        <div class="apple-list">
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title">APA 第 7 版论文级 Word 报告 (.docx)</span>
+              <span class="row-desc">内置真三线表、学术解读与高分辨率插图，可直接粘贴到毕业论文</span>
+            </div>
+            <button type="button" class="btn btn--tinted btn--sm" data-download="docx">下载 Word</button>
+          </div>
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title">全部高清图表压缩包 (.zip)</span>
+              <span class="row-desc">内含 PNG、矢量 PDF、SVG 与每张图配套的 SPSS .sps 语法文件</span>
+            </div>
+            <button type="button" class="btn btn--tinted btn--sm" data-download="zip">下载图表包</button>
+          </div>
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title">带完整中文变量与值标签的 SPSS 数据 (.sav)</span>
+              <span class="row-desc">用 IBM SPSS 打开即可看到所有中文标签，免去二次录入</span>
+            </div>
+            <button type="button" class="btn btn--tinted btn--sm" data-download="sav">导出 .sav</button>
+          </div>
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title">独立图文网页报告 (.html)</span>
+              <span class="row-desc">无需安装 Word，发给导师或同学用浏览器双击就能看</span>
+            </div>
+            <button type="button" class="btn btn--neutral btn--sm" data-download="html">下载 HTML</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 专业视图 8：中介与调节模型 (PROCESS) ============ -->
+      <section class="view-panel" id="view-mechanism">
+        <div class="page-header">
+          <h1 class="t-title-1">中介与调节效应模型（Hayes PROCESS）</h1>
+          <p>纯 Python 高速复现 PROCESS Model 4 / 1 / 7 / 14，自动绘制中介路径图、简单斜率图与 Johnson-Neyman 显著区间图。</p>
+        </div>
+
+        <div class="segmented segmented--full mb-3" id="mechModelSeg" role="group" aria-label="PROCESS 模型">
+          <button type="button" data-mkind="mediation" aria-pressed="true">Model 4 中介效应</button>
+          <button type="button" data-mkind="moderation" aria-pressed="false">Model 1 调节 + J-N 区间</button>
+          <button type="button" data-mkind="model7" aria-pressed="false">Model 7 有调节中介 (前半段)</button>
+          <button type="button" data-mkind="model14" aria-pressed="false">Model 14 有调节中介 (后半段)</button>
+        </div>
+
+        <div class="apple-list">
+          <div class="apple-row">
+            <div class="row-label"><span class="row-title">自变量 X（起因）</span></div>
+            <div class="row-control"><select class="apple-select" id="mechX"></select></div>
+          </div>
+          <div class="apple-row" id="mechMRow">
+            <div class="row-label"><span class="row-title">中介变量 M（传导桥梁）</span></div>
+            <div class="row-control"><select class="apple-select" id="mechM"></select></div>
+          </div>
+          <div class="apple-row hidden" id="mechWRow">
+            <div class="row-label"><span class="row-title">调节变量 W（边界条件）</span></div>
+            <div class="row-control"><select class="apple-select" id="mechW"></select></div>
+          </div>
+          <div class="apple-row">
+            <div class="row-label"><span class="row-title">因变量 Y（结果）</span></div>
+            <div class="row-control"><select class="apple-select" id="mechY"></select></div>
+          </div>
+          <div class="apple-row">
+            <div class="row-label"><span class="row-title">Bootstrap 重抽样次数</span><span class="row-desc">推荐 1000 ~ 5000 次</span></div>
+            <div class="row-control">
+              <select class="apple-select" id="mechBoot" style="max-width:180px;">
+                <option value="1000">1000 次（快速）</option>
+                <option value="2000" selected>2000 次（均衡）</option>
+                <option value="5000">5000 次（投稿标准）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-row mb-3">
+          <button type="button" class="btn btn--prominent btn--lg" id="btnRunMechanism">运行 PROCESS 模型并出图</button>
+        </div>
+        <div id="mechanismResults"></div>
+      </section>
+
+      <!-- ============ 专业视图 9：高级心理统计 ============ -->
+      <section class="view-panel" id="view-pro_advanced">
+        <div class="page-header">
+          <h1 class="t-title-1">高级心理统计工具箱</h1>
+          <p>面向论文进阶需求的协方差分析 (ANCOVA)、主成分 (PCA)、人群画像聚类、CFA/SEM 拟合与李克特堆叠图。</p>
+        </div>
+
+        <div class="segmented segmented--full mb-3" id="proTaskSeg" role="group" aria-label="高级方法">
+          <button type="button" data-ptask="ancova" aria-pressed="true">协方差 ANCOVA</button>
+          <button type="button" data-ptask="pca" aria-pressed="false">主成分 PCA</button>
+          <button type="button" data-ptask="kmeans" aria-pressed="false">人群聚类 K-Means</button>
+          <button type="button" data-ptask="sem_fit" aria-pressed="false">CFA / SEM 拟合</button>
+          <button type="button" data-ptask="bootstrap" aria-pressed="false">Bootstrap 抽样</button>
+          <button type="button" data-ptask="likert" aria-pressed="false">李克特发散图</button>
+        </div>
+
+        <div class="apple-list" id="proAncovaPanel">
+          <div class="apple-row">
+            <div class="row-label"><span class="row-title">因变量 Y</span></div>
+            <div class="row-control"><select class="apple-select" id="proAncovaDv"></select></div>
+          </div>
+          <div class="apple-row">
+            <div class="row-label"><span class="row-title">分组变量</span></div>
+            <div class="row-control"><select class="apple-select" id="proAncovaGrp"></select></div>
+          </div>
+          <div class="apple-row">
+            <div class="row-label"><span class="row-title">要控制的协变量（如前测得分）</span></div>
+            <div class="row-control"><select class="apple-select" id="proAncovaCov"></select></div>
+          </div>
+        </div>
+
+        <div class="card hidden" id="proMultiVarPanel">
+          <div class="card-header">
+            <div>
+              <h2 class="t-title-3">点选参与分析的变量</h2>
+              <p class="t-footnote t-secondary">至少选择 2~3 个数值变量</p>
+            </div>
+            <div class="flex-row" id="proExtraParamBox">
+              <label class="t-footnote t-secondary" for="proParamNum" id="proParamLabel">聚类簇数 K</label>
+              <input type="number" class="apple-input" id="proParamNum" value="3" min="1" max="10" style="width:90px;min-width:90px;">
+            </div>
+          </div>
+          <div class="chip-group" id="proVarChips" style="padding:4px 0 0;"></div>
+        </div>
+
+        <div class="flex-row mb-3">
+          <button type="button" class="btn btn--prominent btn--lg" id="btnRunProTask">执行专业统计分析</button>
+        </div>
+        <div id="proResults"></div>
+      </section>
+
+      <!-- ============ 专业视图 10：变量标签与引擎设置 ============ -->
+      <section class="view-panel" id="view-variables">
+        <div class="page-header">
+          <h1 class="t-title-1">变量标签管理与 SPSS 引擎</h1>
+          <p>像 SPSS 变量视图一样编辑中文变量名与值标签（例如 1=男, 2=女），修改后所有图表与导出 .sav 即刻生效。</p>
+        </div>
+
+        <div class="list-section-header">本机真 IBM SPSS 27 双引擎与全局出图分辨率</div>
+        <div class="apple-list">
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title">本机 IBM SPSS Statistics 状态</span>
+              <span class="row-desc" id="settingsSpssDetail">正在检测...</span>
+            </div>
+            <span class="badge badge--info" id="settingsSpssBadge">检测中</span>
+          </div>
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title">自定义本机 SPSS 安装路径（可选）</span>
+              <span class="row-desc">通常无需填写；如 SPSS 装在非常规目录可填 stats.exe 所在目录</span>
+            </div>
+            <div class="row-control">
+              <input type="text" class="apple-input" id="customSpssPathInput" placeholder="留空则自动探测本机 SPSS">
+              <button type="button" class="btn btn--tinted btn--sm" id="btnSaveSpssPath">重新探测</button>
+            </div>
+          </div>
+          <div class="apple-row">
+            <div class="row-label">
+              <span class="row-title">图表输出分辨率 (DPI)</span>
+              <span class="row-desc">300 DPI 适合常规论文，600 DPI 适合顶级期刊印刷</span>
+            </div>
+            <div class="row-control">
+              <select class="apple-select" id="globalDpiSelect" style="max-width:180px;">
+                <option value="300" selected>300 DPI（推荐）</option>
+                <option value="600">600 DPI（超高清印刷）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="list-section-header">SPSS 变量视图（实时编辑中文标签与值标签）</div>
+        <div class="card" style="padding:14px 16px;">
+          <div class="table-scroll" id="varViewTableWrap"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- macOS Lightbox 图表放大与真 SPSS 27 对比弹窗 -->
+<div class="modal-backdrop" id="chartLightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div>
+        <h2 class="t-title-3" id="lightboxTitle">图表高清预览</h2>
+        <p class="t-caption t-secondary" id="lightboxSubtitle"></p>
+      </div>
+      <button type="button" class="icon-btn" id="btnCloseLightbox" aria-label="关闭预览">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="lightbox-compare" id="lightboxCompareGrid">
+        <div class="lightbox-pane">
+          <div class="lightbox-pane-label">Python 1:1 SPSS / APA 高清渲染图</div>
+          <img id="lightboxImgMain" src="" alt="图表预览">
+        </div>
+        <div class="lightbox-pane hidden" id="lightboxNativePane">
+          <div class="lightbox-pane-label">本机真 IBM SPSS 27 原生引擎直出图</div>
+          <img id="lightboxImgNative" src="" alt="真 SPSS 27 原生图表">
+        </div>
+      </div>
+
+      <details class="apple-disclosure mt-4">
+        <summary>
+          <span>查看可复现 IBM SPSS 语法（.sps）</span>
+          <span>展开 / 收起 ›</span>
+        </summary>
+        <div class="syntax-code" id="lightboxSyntax"></div>
+      </details>
+    </div>
+
+    <div class="modal-footer">
+      <div class="flex-row">
+        <button type="button" class="btn btn--prominent btn--sm" id="btnRunRealSpss">用本机真 SPSS 27 原生重绘此图</button>
+        <button type="button" class="btn btn--neutral btn--sm" id="btnCopySyntax">复制 SPSS 语法</button>
+      </div>
+      <div class="flex-row">
+        <a class="btn btn--tinted btn--sm" id="dlPngLink" href="#" download>下载 PNG</a>
+        <a class="btn btn--tinted btn--sm" id="dlPdfLink" href="#" download>矢量 PDF</a>
+        <a class="btn btn--neutral btn--sm" id="dlSvgLink" href="#" download>SVG</a>
+        <a class="btn btn--tinted btn--sm hidden" id="dlSpvLink" href="#" download>真 SPSS .spv</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 轻量 Toast 反馈 -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

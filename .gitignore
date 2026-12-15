@@ -1,0 +1,30 @@
+# Python & Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# PyInstaller & Packaging Artifacts
+build/
+dist/
+release/
+*.spec.bak
+
+# Runtime Outputs & Temporary Files
+output/
+outputs/
+*.log
+*.spv
+*.tmp
+~$*
+.DS_Store
+Thumbs.db
+
+# Keep curated showcase images in docs/assets/ tracked!
+!docs/
+!docs/assets/
+!docs/assets/*.png
